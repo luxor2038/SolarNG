@@ -596,6 +596,8 @@ public class AppTabViewModel : TabBase
     private List<string> CurProgram_Config = new List<string>();
     private SafeString PasswordToPump;
 
+    private bool PumpingPassphrase;
+
     private string Ip;
     private int Port;
 
@@ -1153,6 +1155,7 @@ public class AppTabViewModel : TabBase
                 if (!SafeString.IsNullOrEmpty(Credential?.Passphrase))
                 {
                     PasswordToPump = Credential.Passphrase;
+                    PumpingPassphrase = Session.Type != "telnet";
                 } 
                 else if (!SafeString.IsNullOrEmpty(Credential?.Password))
                 {
@@ -3102,7 +3105,8 @@ public class AppTabViewModel : TabBase
         }
         else
         {
-            SendInputHelper.Type(AppWin, text, enter);
+            // PuTTY terminal windows handle WM_CHAR directly, so send Enter as '\r' there.
+            SendInputHelper.Type(AppWin, text, enter, CurProgram is PuTTYConfig);
         }
     }
 
@@ -3207,7 +3211,14 @@ public class AppTabViewModel : TabBase
 
             if (PasswordToPump != null)
             {
-                Thread.Sleep(TimeSpan.FromSeconds(Session.WaitSeconds));
+                int waitSeconds = Session.WaitSeconds;
+                if (waitSeconds <= 0 && PumpingPassphrase && CurProgram is PuTTYConfig)
+                {
+                    // The PuTTY window appears long before the "Passphrase for key" prompt
+                    // (connection, key exchange and public key query come first), so wait for it.
+                    waitSeconds = App.Config.PuTTY.PassphraseWaitSeconds;
+                }
+                Thread.Sleep(TimeSpan.FromSeconds(Math.Max(waitSeconds, 0)));
                 AutoInput(PasswordToPump.ToString(), true);
             }
             
