@@ -67,7 +67,9 @@ public class SendInputHelper
     [DllImport("user32.dll")]
     private static extern uint SendInput(uint numberOfInput, [In][MarshalAs(UnmanagedType.LPArray)] Input[] input, int sizeOfInput);
 
-    public static void Type(IntPtr hwnd, string text, bool enter = false)
+    private const uint SC_RETURN = 0x1C;
+
+    public static void Type(IntPtr hwnd, string text, bool enter = false, bool enterAsChar = false)
     {
         foreach (char ch in text)
         {
@@ -77,7 +79,17 @@ public class SendInputHelper
 
         if(enter)
         {
-            Win32.SendMessage(hwnd, Win32.WM_KEYDOWN, VK_RETURN, 0);
+            if(enterAsChar)
+            {
+                Win32.SendMessage(hwnd, Win32.WM_CHAR, '\r', 1 | (SC_RETURN << 16));
+            }
+            else
+            {
+                // lParam: repeat count 1, scan code; key up also sets previous state and transition bits.
+                Win32.SendMessage(hwnd, Win32.WM_KEYDOWN, VK_RETURN, 1 | (SC_RETURN << 16));
+                Thread.Sleep(10);
+                Win32.SendMessage(hwnd, Win32.WM_KEYUP, VK_RETURN, 1 | (SC_RETURN << 16) | (1u << 30) | (1u << 31));
+            }
         }
     }
 

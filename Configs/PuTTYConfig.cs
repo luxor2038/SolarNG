@@ -15,6 +15,9 @@ internal class PuTTYConfig : ProgramConfig
     [DataMember]
     public bool SSHPasswordByHook = false; //0.77+
 
+    [DataMember]
+    public int PassphraseWaitSeconds = 3;
+
     public PuTTYConfig() : base("PuTTY", "%curdir%\\%arch%\\PUTTY.EXE")
     {
         ClassName = AuthClassName = new List<string> { "PuTTY" };

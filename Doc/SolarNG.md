@@ -319,6 +319,7 @@ appSettings中的配置：
     "PuTTY": {
         "SSHPasswordByPipe": true,
         "SSHPasswordByHook": false,
+        "PassphraseWaitSeconds": 3,
         "Path": "%curdir%\\%arch%\\PUTTY.EXE",
         "ClassName": [
             "PuTTY"
@@ -437,6 +438,7 @@ appSettings中的配置：
 | PuTTY.StrictSSHv2Share       | 启用严格SSH连接复用模式。"true"是启用，"false"是禁用。       | false                                       |
 | PuTTY.SSHPasswordByPipe      | 启用通过命名管道来传递SSH的口令(不包括私钥证书的口令)。"true"是启用(PuTTY.UsePipe必须也是"true")，"false"是禁用。此功能需要PuTTY 0.77以上版本。 | true                                        |
 | PuTTY.SSHPasswordByHook      | 启用通过Hook来传递SSH的口令(包括私钥证书的口令)。"true"是启用(PuTTY.UseHook必须也是"true")，"false"是禁用。此功能属于实验性功能，仅在PuTTY 0.77至0.83版本测试过，不保证支持将来版本。 | false                                       |
+| PuTTY.PassphraseWaitSeconds  | 通过模拟键盘输入私钥证书口令时，PuTTY窗口出现后等待的秒数(等待"Passphrase for key"提示出现)。仅在会话配置的等待秒数为0时生效。 | 3                                           |
 | PuTTY.UsePipe                | 启用通过命名管道传递数据(包括口令和私钥文件)。"true"是启用，"false"是禁用。 | true                                        |
 | PuTTY.UseHook                | 启用Hook功能。"true"是启用(ExeLoader和PuTTY.HookDll文件必须存在)，"false"是禁用。 | true                                        |
 | PuTTY.Config                 | 修改PuTTY的缺省配置。必须启用Hook功能，此配置修改才会生效。  | "ScrollBarFullScreen=1", "ProxyLocalhost=1" |
